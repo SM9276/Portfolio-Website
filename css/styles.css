@@ -4239,3 +4239,94 @@ img.u-pull-left {
     }
 }
 
+
+/* Portfolio maintenance: accessibility and functional fixes, without redesign. */
+html { scroll-behavior: smooth; }
+.target-section { scroll-margin-top: 7rem; }
+/* Never hide content if JavaScript or the animation library fails. */
+[data-animate-el] { opacity: 1; }
+.ss-animated [data-animate-el] { animation: portfolio-reveal .65s ease both; }
+@keyframes portfolio-reveal {
+    from { opacity: .3; transform: translateY(1.2rem); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.folio-list__item-link:focus-visible,
+.main-nav a:focus-visible,
+.mobile-menu-toggle:focus-visible,
+.ss-go-top a:focus-visible {
+    outline: 2px solid var(--color-1);
+    outline-offset: 4px;
+}
+/* Match the original thumbnail grid when no real project image was supplied. */
+.project-thumb {
+    display: grid;
+    place-items: center;
+    width: var(--item-min-height);
+    height: var(--item-min-height);
+    background: var(--color-gray-9);
+    border: 1px solid var(--color-border);
+    color: var(--color-1);
+    font: 600 1.5rem var(--font-mono);
+    letter-spacing: .04em;
+}
+.project-dialog {
+    position: fixed;
+    width: min(60rem, calc(100% - 3.2rem));
+    max-height: 85vh;
+    max-height: 85dvh;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    background: var(--color-body);
+    overflow-y: auto;
+}
+.project-dialog::backdrop { background: rgba(0,0,0,.78); }
+.project-dialog-image {
+    width: 100%;
+    max-height: 26rem;
+    object-fit: contain;
+    background: #17343d;
+    margin: 0;
+}
+.project-dialog-inner { padding: 3.2rem; }
+.project-dialog-inner h3 { margin: 0 3rem 1.6rem 0; }
+.project-dialog-inner p { margin-bottom: 1.6rem; }
+.project-dialog .project-close {
+    position: absolute;
+    top: .8rem;
+    right: .8rem;
+    z-index: 1;
+    font: 400 2.8rem/1 var(--font-1);
+    width: 4.4rem;
+    height: 4.4rem;
+    padding: 0;
+    margin: 0;
+    color: var(--color-1);
+    background: var(--color-body);
+    border: 1px solid var(--color-border);
+}
+.project-dialog .project-close:hover,
+.project-dialog .project-close:focus-visible { color: black; background: var(--color-1); }
+.ss-go-top a { color: white; font-size: 2rem; }
+.ss-go-top a:hover { color: black; }
+.photo-page .s-works { padding-top: 12rem; min-height: 70vh; }
+.photo-page .photo-notice { border-top: 1px solid var(--color-border); padding-top: 2rem; }
+@media (max-width: 600px) {
+    .project-dialog-inner { padding: 2rem; }
+    .project-thumb { width: var(--item-min-height); height: var(--item-min-height); font-size: 1.15rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .ss-animated [data-animate-el] { animation: none; }
+}
+
+/* Preserve category and social labels, but keep their contrast legible. */
+.intro-social a, .folio-list__item-cat, .ss-copyright { color: #a0a0a0; }
+@media (max-width: 400px) {
+    .folio-list .column { width: 100%; }
+    .folio-list__item { margin-bottom: var(--vspace-0_75); }
+    .folio-list__item-link { padding-left: calc(4.25 * var(--space)); }
+    .folio-list__item-pic { position: absolute; }
+    .folio-list__item-pic img { width: var(--item-min-height); height: var(--item-min-height); }
+    .folio-list__item-text { display: block; }
+}
