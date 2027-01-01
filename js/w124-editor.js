@@ -9,6 +9,28 @@
     let entries = cleanEntries(window.W124_LOG || []);
     let pending = 0;
     let dirty = false;
+    let expected = null;
+    let loaded = false;
+    const F = window.PortfolioFiles;
+    const path = "projects/w124-log.js";
+    const connectButton = document.getElementById("connect-journal");
+    const downloadButton = document.getElementById("download-copy");
+    function parseJournal(raw) {
+        const start = raw.indexOf("window.W124_LOG");
+        const json = start >= 0 ? raw.slice(raw.indexOf("=", start)+1).trim().replace(/;\s*$/, "") : raw;
+        return cleanEntries(JSON.parse(json));
+    }
+    async function loadJournal(replace) {
+        const bytes = await F.read(path);
+        if (bytes === null) throw Error("This website folder is missing " + path);
+        expected = await F.sha(bytes);
+        if (replace) { entries = parseJournal(new TextDecoder().decode(bytes)); render(); }
+        loaded = true;
+    }
+    function modeStatus() {
+        connectButton.disabled = F.mode() === "local";
+        connectButton.textContent = F.mode() === "local" ? "Local folder connected" : F.mode() === "folder" ? "Change folder" : "Connect website folder";
+    }
     function node(tag, className, text) {
         const el = document.createElement(tag);
         if (className) el.className = className;
@@ -30,7 +52,7 @@
                 .map(p => ({ src: p.src, alt: String(p.alt || ""), caption: String(p.caption || "") })) : []
         }));
     }
-    function change() { dirty = true; status.textContent = "Unsaved edits — download the updated journal when ready."; }
+    function change() { dirty = true; status.textContent = "Unsaved edits — save the updated journal when ready."; }
     function blank() { return {date:"",title:"",category:"",mileage:"",parts:[],notes:"",photos:[]}; }
     function button(text, className, onClick) {
         const btn = node("button", className, text);
@@ -88,7 +110,7 @@
             const heading = node("div", "editor-heading");
             const title = node("h3", "", entry.title || "New maintenance entry");
             heading.append(title, button("Remove entry", "editor-remove", () => {
-                if (confirm("Remove this entry from the exported journal?")) { entries.splice(i, 1); change(); render(); }
+                if (confirm("Remove this entry from the journal?")) { entries.splice(i, 1); change(); render(); }
             }));
             article.append(heading);
             const fields = node("div","editor-fields");
@@ -140,17 +162,34 @@
         }
     }
     addButton.addEventListener("click",()=>{entries.unshift(blank()); change(); render(0);});
-    exportButton.addEventListener("click",()=>{
-        if (pending) return;
+    function journalCode() {
         const wrong=entries.findIndex(entry=>!entry.title.trim());
-        if (wrong!==-1) { status.textContent="Please give every entry a title before downloading."; document.getElementById("title-"+wrong).focus();return; }
-        const clean=cleanEntries(entries);
-        const code="/* W124 restoration journal — exported by the journal editor. */\nwindow.W124_LOG = "+JSON.stringify(clean,null,2)+";\n";
-        const url=URL.createObjectURL(new Blob([code],{type:"text/javascript;charset=utf-8"}));
-        const anchor=node("a"); anchor.href=url;anchor.download="w124-log.js"; document.body.append(anchor);anchor.click();anchor.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),1500);
-        dirty=false;status.textContent="Journal download requested. Replace projects/w124-log.js with the downloaded file, then refresh w124.html.";
+        if(wrong!==-1){document.getElementById("title-"+wrong).focus();throw Error("Please give every entry a title before saving.");}
+        return "/* W124 restoration journal */\nwindow.W124_LOG = "+JSON.stringify(cleanEntries(entries),null,2)+";\n";
+    }
+    connectButton.addEventListener("click", async () => {
+        try {
+            await F.connect();
+            if (!dirty) await loadJournal(true);
+            else if (!loaded) throw Error("Reload the journal from the connected folder before editing.");
+            modeStatus(); status.textContent="Folder connected. Save writes directly to projects/w124-log.js.";
+        } catch(e){status.textContent=e.name==="AbortError"?"Folder selection cancelled.":e.message;}
     });
+    exportButton.addEventListener("click",async()=>{
+        if(pending) return;
+        exportButton.disabled=true;
+        try{
+            const code=journalCode();
+            if(F.mode()==="preview")await F.connect();
+            if(!loaded)throw Error("Connect the website folder and reload the journal before editing.");
+            await F.save([{path,expected,content:code}]);
+            expected=await F.sha(F.asBytes(code));
+            dirty=false;
+            status.textContent="Saved directly to projects/w124-log.js. Refresh the restoration page to see changes.";
+        }catch(e){status.textContent=e.name==="AbortError"?"Folder selection cancelled.":e.message;}
+        finally{exportButton.disabled=pending>0;modeStatus();}
+    });
+    downloadButton.addEventListener("click",()=>{try{F.download("w124-log.js",journalCode());status.textContent="Journal copy downloaded. Save directly to apply edits."; }catch(e){status.textContent=e.message;}});
     importFile.addEventListener("change",async()=>{
         const file=importFile.files && importFile.files[0]; if(!file)return;
         if (dirty && !confirm("Replace your unsaved journal edits with the imported file?")) { importFile.value="";return; }
@@ -160,7 +199,7 @@
             const start=raw.indexOf("window.W124_LOG");
             const json=start>=0 ? raw.slice(raw.indexOf("=",start)+1).trim().replace(/;\s*$/,"") : raw;
             entries=cleanEntries(JSON.parse(json));
-            dirty=false;status.textContent="Journal imported. You can continue editing.";
+            dirty=true;status.textContent="Journal imported. Save to apply changes.";
             render();
         } catch(error) {status.textContent="Could not import this journal: "+error.message;}
         finally {importFile.value="";}
@@ -169,4 +208,5 @@
         if (dirty) {event.preventDefault();event.returnValue="";}
     });
     render();
+    (async()=>{try{await F.detect();await loadJournal(true);modeStatus();}catch(e){status.textContent="Connect your website folder, or run portfolio-editor.py. "+e.message;modeStatus();}})();
 })();

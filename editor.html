@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio editor | Sergio Mercado Nuñez</title>
+<link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+<header class="editor-bar"><a href="index.html" class="brand">Sergio<span>Portfolio editor</span></a><div class="bar-actions"><button id="connect" type="button" class="secondary">Connect website folder</button><button id="save" type="button" class="primary" disabled>Save changes</button></div></header>
+<div class="editor-shell">
+<aside class="sidebar">
+<nav id="sections" aria-label="Website sections"></nav>
+<a class="journal-link" href="projects/w124-editor.html">W124 maintenance journal</a>
+<a class="site-link" href="index.html" target="_blank" rel="noopener">View portfolio</a>
+</aside>
+<main>
+<div class="save-context"><div><strong id="mode">Loading website…</strong><p id="context">Choose your local website folder to write files directly.</p></div><span id="dirty-count">No changes</span></div>
+<p id="message" role="status" aria-live="polite"></p>
+<div id="content"><p>Loading sections…</p></div>
+</main>
+</div>
+<script src="js/editor-files.js" defer></script>
+<script src="js/portfolio-editor.js" defer></script>
+</body>
+</html>

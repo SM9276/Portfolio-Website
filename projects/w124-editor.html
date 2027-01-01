@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Add work dates, notes, parts, mileage and photos. Export your updated journal file when finished.">
+<meta name="description" content="Add work dates, notes, parts, mileage and photos. Save your updated journal directly into your website folder.">
 <title>Edit restoration journal | Sergio Mercado Nuñez</title>
 <link rel="stylesheet" href="../css/vendor.css">
 <link rel="stylesheet" href="../css/styles.css">
@@ -20,14 +20,14 @@
 <main class="s-content project-detail">
     <section class="project-intro row wide">
         <div class="column lg-12">
-            <a href="w124.html" class="project-back">← Restoration journal</a>
+            <a href="../editor.html" class="project-back">Portfolio editor</a> <a href="w124.html" class="project-back">Restoration journal</a>
             <p class="text-pretitle with-line">W124 · Local editor</p>
             <h1>Edit restoration journal</h1>
-            <p class="project-lead">Add work dates, notes, parts, mileage and photos. Export your updated journal file when finished.</p>
+            <p class="project-lead">Add work dates, notes, parts, mileage and photos. Save your updated journal directly into your website folder.</p>
         </div>
     </section>
 <section class="row wide project-section" id="editor"><div class="column lg-12">
-<div class="editor-instructions"><p>This editor works entirely in your browser. Changes are not published automatically. Download the updated <code>w124-log.js</code> and replace the file in your website’s <code>projects</code> folder. Photos selected here are included in the exported file.</p><div class="editor-toolbar"><button type="button" id="add-entry" class="btn btn--medium">Add maintenance entry</button><button type="button" id="export-log" class="btn btn--medium btn--primary">Download updated journal</button><label class="import-button" for="import-log">Import saved journal<small>Choose your previously exported w124-log.js</small></label><input type="file" accept=".js,.json" id="import-log" class="visually-hidden"></div><p id="editor-status" role="status"></p></div>
+<div class="editor-instructions"><p>Connect your website folder, or run the local portfolio editor. Save writes directly to <code>projects/w124-log.js</code>. Photos are included in the journal; changes are not published automatically.</p><div class="editor-toolbar"><button type="button" id="add-entry" class="btn btn--medium">Add maintenance entry</button><button type="button" id="connect-journal" class="btn btn--medium">Connect website folder</button><button type="button" id="export-log" class="btn btn--medium btn--primary">Save journal</button><button type="button" id="download-copy" class="btn btn--medium">Download copy</button><label class="import-button" for="import-log">Import saved journal<small>Choose your previously exported w124-log.js</small></label><input type="file" accept=".js,.json" id="import-log" class="visually-hidden"></div><p id="editor-status" role="status"></p></div>
 <div id="entry-editor"></div>
 <noscript><p>Enable JavaScript to use the journal editor.</p></noscript>
 </div></section>
@@ -35,6 +35,6 @@
 <footer class="s-footer"><div class="row"><div class="column ss-copyright"><span>© 2027 Sergio Mercado Nuñez</span></div><div class="ss-go-top"><a href="#top" aria-label="Back to top">↑</a></div></div></footer>
 </div>
 <script src="../js/main.js" defer></script>
-<script src="w124-log.js" defer></script><script src="../js/w124-editor.js" defer></script>
+<script src="w124-log.js" defer></script><script src="../js/editor-files.js" defer></script><script src="../js/w124-editor.js" defer></script>
 </body>
 </html>
